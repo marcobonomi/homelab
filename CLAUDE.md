@@ -80,10 +80,12 @@ persists unless it is written down.
 
 - This file holds rules, not facts. Point to the docs instead of copying
   them. Add a rule only after an observed mistake.
-- The user writes ADRs and notes. When a session produces a decision or a
-  lesson, name the place from the table and give the points: for an ADR, each
-  option considered, the strongest argument for it and its source. Do not
-  write the text.
+- When a session produces a decision or a lesson, name the place from the
+  table. Claude drafts ADRs and notes when the user asks; the user makes the
+  decision and reviews every draft before it is committed.
+- A draft contains only what the session established: each option
+  considered, the strongest argument for it, its source, and the user's
+  reason for the choice. Ask about anything missing; do not invent it.
 - For a rule in this file, propose the exact wording; the user reviews and
   commits it.
 - Read `.private/` only when the task needs it. Never copy from it into the
