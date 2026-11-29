@@ -14,5 +14,5 @@
   "containerEnv": {
     "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
   },
-  "postCreateCommand": "git config core.hooksPath .githooks"
+  "postCreateCommand": "bash .devcontainer/scripts/post-create.sh"
 }
