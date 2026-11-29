@@ -2,7 +2,7 @@
 
 Date: 2026-11-29
 
-Status: Accepted
+Status: Accepted. Amended by ADR 4: the image is built from a Dockerfile.
 
 ## Context
 

@@ -31,7 +31,7 @@ This serves the first purpose, running the homelab, and the second, learning Git
 
 ## Decision
 
-- `.devcontainer/install-gitleaks.sh` installs Gitleaks 8.30.1, checked against a pinned SHA-256, in the dev container and in CI.
+- `.devcontainer/scripts/install-gitleaks.sh` installs Gitleaks 8.30.1, checked against a pinned SHA-256, in the dev container and in CI.
 - `.githooks/pre-commit` runs Gitleaks on staged changes. `postCreateCommand` enables it with `core.hooksPath`.
 - `.github/workflows/gitleaks.yaml` scans the whole history. The `Protect main` ruleset requires its `gitleaks` check.
 - GitHub secret scanning and repository push protection are enabled as a further layer.

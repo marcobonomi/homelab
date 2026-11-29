@@ -19,6 +19,6 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Install Gitleaks
-        run: bash .devcontainer/install-gitleaks.sh
+        run: bash .devcontainer/scripts/install-gitleaks.sh
       - name: Scan the full history
         run: gitleaks git --redact --verbose
