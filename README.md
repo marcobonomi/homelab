@@ -78,6 +78,7 @@ purposes it serves, what it costs to maintain and how to back out of it.
 ## Roadmap
 
 - [x] Purpose and principles
+- [x] Development container
 - [ ] Repository guardrails: secret scanning, SOPS, CI
 - [ ] Backups of the stateful services, with tested restores
 - [ ] Virtual machines and containers (OpenTofu)
