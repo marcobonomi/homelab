@@ -2,3 +2,9 @@ FROM mcr.microsoft.com/devcontainers/base:debian-13@sha256:2e826a6ae92e5744cc0a4
 
 COPY scripts/install-gitleaks.sh /tmp/scripts/
 RUN bash /tmp/scripts/install-gitleaks.sh && rm -rf /tmp/scripts
+
+COPY scripts/install-sops.sh /tmp/scripts/
+RUN bash /tmp/scripts/install-sops.sh && rm -rf /tmp/scripts
+
+COPY scripts/install-age.sh /tmp/scripts/
+RUN bash /tmp/scripts/install-age.sh && rm -rf /tmp/scripts
