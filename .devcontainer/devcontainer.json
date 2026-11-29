@@ -11,5 +11,6 @@
   ],
   "containerEnv": {
     "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
-  }
+  },
+  "postCreateCommand": "bash .devcontainer/install-gitleaks.sh && git config core.hooksPath .githooks"
 }
