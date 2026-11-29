@@ -49,7 +49,9 @@ Chat in Italian; everything written to the repo is in English.
 - Keep commands, paths, numbers and errors verbatim. Never drop a negation.
 - Use full sentences for safety warnings, irreversible steps, step order and
   questions to the user.
-- Text written to the repo uses complete sentences, with no filler.
+- Text written to the repo uses complete sentences, with no filler. Keep it
+  short: one line per option and per consequence, nothing the code already
+  shows, and links to sources instead of quotes.
 - Write pull request descriptions without hard line wraps: one line per
   paragraph or list item. The squash commit takes the description as its body,
   and GitHub re-wraps hard-wrapped text into broken lines.
