@@ -2,7 +2,7 @@
 
 Date: 2026-12-01
 
-Status: Proposed
+Status: Accepted
 
 ## Context
 
@@ -36,15 +36,15 @@ This serves the first purpose, running the homelab, and the second, learning Ope
 
 - OpenTofu `v1.13.9`, installed by `.devcontainer/scripts/install-tofu.sh` in the Dockerfile and checked against a pinned SHA-256, like SOPS and age.
 - A release is adopted only after it has been public for two weeks, to limit exposure to a compromised or regressed release. Security advisories are read first, to decide whether one justifies an exception.
-- Provider `bpg/proxmox`.
+- Provider `bpg/proxmox` `0.122.0`, with its hashes in `tofu/.terraform.lock.hcl`.
 - State is committed, encrypted with `pbkdf2` and `aes_gcm`, with `enforced = true` so that unencrypted state is never written. The passphrase is generated and stored in a `*.sops.yaml` file.
-- OpenTofu authenticates with an API token of a dedicated Proxmox user with minimal privileges. The token is stored in a `*.sops.yaml` file.
+- OpenTofu authenticates with the privilege-separated API token `tofu@pve!homelab`. The user and the token start with the built-in `PVEAuditor` role on `/`, and privileges are added only when a resource needs them. The token is stored in a `*.sops.yaml` file.
 - `sops exec-env` passes the token and the passphrase to OpenTofu as environment variables, so every run asks for the age passphrase (ADR 5).
 
 ## Consequences
 
-- Not yet tested: passing the passphrase through a variable in the `encryption` block, and `sops exec-env` from the user's terminal.
-- A pre-commit and CI check rejects an unencrypted state file.
+- Tested: `tofu init`, `plan` and `apply` through `sops exec-env` from the user's terminal, with TLS verified; the committed state contains no plain-text values.
+- `scripts/check-encrypted.sh` rejects a `*.tfstate` file without the `encryption_version` key, in pre-commit and CI.
 - Snippet uploads, such as custom cloud-init user data, need SSH to the node in addition to the token. SSH access is decided when the first such resource is needed.
 - If the passphrase leaks, every state in the history is readable, so the secrets it contains are rotated.
 - Maintenance: OpenTofu and provider versions are updated by hand until Renovate is adopted.
