@@ -8,3 +8,6 @@ RUN bash /tmp/scripts/install-sops.sh && rm -rf /tmp/scripts
 
 COPY scripts/install-age.sh /tmp/scripts/
 RUN bash /tmp/scripts/install-age.sh && rm -rf /tmp/scripts
+
+COPY scripts/install-tofu.sh /tmp/scripts/
+RUN bash /tmp/scripts/install-tofu.sh && rm -rf /tmp/scripts

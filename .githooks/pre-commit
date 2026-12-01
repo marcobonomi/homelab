@@ -1,2 +1,3 @@
 #!/bin/sh
+scripts/check-encrypted.sh --staged || exit 1
 exec gitleaks git --pre-commit --redact --staged --verbose
