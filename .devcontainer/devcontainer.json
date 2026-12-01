@@ -16,5 +16,10 @@
     "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
     "GPG_AGENT_INFO": ""
   },
-  "postCreateCommand": "bash .devcontainer/scripts/post-create.sh"
+  "postCreateCommand": "bash .devcontainer/scripts/post-create.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": ["opentofu.vscode-opentofu"]
+    }
+  }
 }
