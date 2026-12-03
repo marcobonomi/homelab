@@ -1,0 +1,152 @@
+# Outbound mail relay (ADR 9). Run with:
+#   sops exec-env secrets.sops.yaml 'ansible-playbook smtp.yml'
+- name: Outbound mail relay
+  hosts: smtp
+
+  vars:
+    # Hosts allowed to relay: one address per sender (ADR 9).
+    relay_senders:
+      - 10.40.0.10 # pve01
+    relay_token: "{{ lookup('ansible.builtin.env', 'CLOUDFLARE_EMAIL_SENDING_TOKEN') }}"
+
+  pre_tasks:
+    - name: Check that the relay token is set
+      ansible.builtin.assert:
+        that: relay_token | length > 0
+        fail_msg: CLOUDFLARE_EMAIL_SENDING_TOKEN is empty; run the playbook through sops exec-env.
+      no_log: true
+
+    # unattended-upgrades touches this file after each successful run.
+    - name: Read when unattended-upgrades last succeeded
+      ansible.builtin.stat:
+        path: /var/lib/apt/periodic/upgrade-stamp
+      register: upgrade_stamp
+
+    # A new guest has no stamp; a stale one means automatic upgrades are failing.
+    - name: Upgrade all packages unless unattended-upgrades did it recently
+      ansible.builtin.apt:
+        update_cache: true
+        upgrade: safe
+      when: >-
+        not upgrade_stamp.stat.exists
+        or now().timestamp() - upgrade_stamp.stat.mtime > 2 * 86400
+
+  tasks:
+    - name: Set the authorized SSH keys
+      ansible.builtin.copy:
+        src: ../ssh/authorized_keys
+        dest: /root/.ssh/authorized_keys
+        owner: root
+        group: root
+        mode: "0600"
+
+    # The VLAN advertises IPv6, but the guest conventions use IPv4 only (ADR 10).
+    - name: Disable IPv6
+      ansible.builtin.copy:
+        content: |
+          net.ipv6.conf.all.disable_ipv6 = 1
+          net.ipv6.conf.default.disable_ipv6 = 1
+        dest: /etc/sysctl.d/90-disable-ipv6.conf
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Apply sysctl settings
+
+    # Debian stable and security updates are installed daily, without a pull request (ADR 9).
+    - name: Install unattended-upgrades
+      ansible.builtin.apt:
+        name: unattended-upgrades
+        update_cache: true
+        cache_valid_time: 86400
+
+    - name: Enable daily unattended upgrades
+      ansible.builtin.copy:
+        content: |
+          APT::Periodic::Update-Package-Lists "1";
+          APT::Periodic::Unattended-Upgrade "1";
+        dest: /etc/apt/apt.conf.d/20auto-upgrades
+        owner: root
+        group: root
+        mode: "0644"
+
+    # Restarts services that still use replaced libraries after an upgrade.
+    - name: Install needrestart
+      ansible.builtin.apt:
+        name: needrestart
+
+    # Run by unattended-upgrades, the default interactive mode falls back to
+    # list only. The kernel belongs to the Proxmox host, so kernel hints are off.
+    - name: Let needrestart restart services automatically
+      ansible.builtin.copy:
+        content: |
+          $nrconf{restart} = 'a';
+          $nrconf{kernelhints} = 0;
+        dest: /etc/needrestart/conf.d/homelab.conf
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Skip the Postfix configuration prompt
+      ansible.builtin.debconf:
+        name: postfix
+        question: postfix/main_mailer_type
+        value: No configuration
+        vtype: select
+
+    - name: Install Postfix
+      ansible.builtin.apt:
+        name:
+          - ca-certificates
+          - libsasl2-modules
+          - postfix
+        update_cache: true
+        cache_valid_time: 86400
+
+    - name: Configure Postfix
+      ansible.builtin.template:
+        src: templates/main.cf.j2
+        dest: /etc/postfix/main.cf
+        owner: root
+        group: root
+        mode: "0644"
+      notify:
+        - Check Postfix configuration
+        - Restart Postfix
+
+    - name: Store the relay credentials
+      ansible.builtin.copy:
+        content: "[smtp.mx.cloudflare.net]:465 api_token:{{ relay_token }}\n"
+        dest: /etc/postfix/sasl_passwd
+        owner: root
+        group: root
+        mode: "0600"
+      no_log: true
+      notify:
+        - Check Postfix configuration
+        - Restart Postfix
+
+    - name: Start Postfix at boot
+      ansible.builtin.service:
+        name: postfix
+        state: started
+        enabled: true
+
+  handlers:
+    # The same service applies the file at boot. Unlike `sysctl --system`, it
+    # skips the keys an unprivileged container may not set.
+    - name: Apply sysctl settings
+      ansible.builtin.service:
+        name: systemd-sysctl
+        state: restarted
+
+    # Handlers run in the order they are defined, so a broken configuration
+    # stops the play before Postfix restarts.
+    - name: Check Postfix configuration
+      ansible.builtin.command: postfix check
+      changed_when: false
+
+    # inet_interfaces changes need a full restart, not a reload.
+    - name: Restart Postfix
+      ansible.builtin.service:
+        name: postfix
+        state: restarted

@@ -11,3 +11,12 @@ RUN bash /tmp/scripts/install-age.sh && rm -rf /tmp/scripts
 
 COPY scripts/install-tofu.sh /tmp/scripts/
 RUN bash /tmp/scripts/install-tofu.sh && rm -rf /tmp/scripts
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends python3-venv \
+  && rm -rf /var/lib/apt/lists/*
+
+COPY scripts/install-ansible.sh /tmp/scripts/
+RUN bash /tmp/scripts/install-ansible.sh && rm -rf /tmp/scripts
+
+ENV PATH="${PATH}:/opt/ansible/bin"

@@ -1,0 +1,6 @@
+all:
+  hosts:
+    smtp:
+      ansible_host: 10.20.0.15
+      ansible_user: root
+      ansible_python_interpreter: /usr/bin/python3

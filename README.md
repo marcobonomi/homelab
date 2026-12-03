@@ -80,7 +80,7 @@ purposes it serves, what it costs to maintain and how to back out of it.
 - [x] Purpose and principles
 - [x] Development container
 - [x] Repository guardrails: secret scanning, SOPS, CI
-- [ ] Virtual machines and containers (OpenTofu)
+- [ ] Virtual machines and containers (OpenTofu), configured with Ansible
 - [ ] Backups of the stateful services, with tested restores
 - [ ] Virtualization host configuration (Ansible)
 - [ ] Network (OpenTofu)
