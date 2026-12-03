@@ -15,6 +15,7 @@
   ],
   "containerEnv": {
     "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
+    "DISABLE_UPDATES": "1",
     "GPG_AGENT_INFO": ""
   },
   "postCreateCommand": "bash .devcontainer/scripts/post-create.sh",
