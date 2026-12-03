@@ -1,0 +1,25 @@
+# Proxmox token privileges
+
+Privileges of the OpenTofu token `tofu@pve!homelab` ([ADR 6](../adr/0006-opentofu-for-proxmox.md)), with Proxmox VE 9.2. They are set by hand on the node, before the first `tofu apply`.
+
+```sh
+pveum pool add tofu --comment "Guests managed by OpenTofu"
+pveum role add TofuGuests --privs "VM.Allocate,VM.Config.CPU,VM.Config.Disk,VM.Config.Memory,VM.Config.Network,VM.Config.Options,VM.PowerMgmt"
+pveum role add TofuDisks --privs "Datastore.AllocateSpace"
+pveum role add TofuTemplates --privs "Datastore.AllocateTemplate"
+pveum role add TofuDownload --privs "Sys.AccessNetwork"
+pveum role add TofuBridge --privs "SDN.Use"
+pveum acl modify /pool/tofu --roles TofuGuests --users tofu@pve --tokens 'tofu@pve!homelab'
+pveum acl modify /storage/zfs-fast --roles TofuDisks --users tofu@pve --tokens 'tofu@pve!homelab'
+pveum acl modify /storage/assets --roles TofuTemplates --users tofu@pve --tokens 'tofu@pve!homelab'
+pveum acl modify /nodes/pve01 --roles TofuDownload --users tofu@pve --tokens 'tofu@pve!homelab'
+pveum acl modify /sdn/zones/localnetwork/vmbr0 --roles TofuBridge --users tofu@pve --tokens 'tofu@pve!homelab'
+for p in /pool/tofu /storage/zfs-fast /storage/assets /nodes/pve01 /sdn/zones/localnetwork/vmbr0; do pveum acl modify "$p" --roles PVEAuditor --users tofu@pve --tokens 'tofu@pve!homelab'; done
+pveum user token permissions tofu@pve homelab
+```
+
+- **A role on a deeper path replaces the inherited ones.** An ACL on a path overrides what the path inherits from above ([pveum](https://pve.proxmox.com/pve-docs/pveum.1.html)). Without `PVEAuditor` on each path, the token lost `VM.Audit` on its own pool.
+- **A privilege-separated token needs every ACL twice.** It holds only the permissions that both the user and the token have, so the user and the token get the same roles.
+- **The pool keeps existing guests out of reach.** Every guest in the pool inherits the permissions on `/pool/tofu`, and guests outside the pool keep only the read-only `PVEAuditor` from `/`.
+- **Downloading a template needs `Sys.AccessNetwork`, not `Sys.Modify`.** The provider docs ask for `Sys.Audit` and `Sys.Modify`, but the `download-url` API accepts `Sys.AccessNetwork` on the node instead ([API viewer](https://pve.proxmox.com/pve-docs/api-viewer/index.html#/nodes/{node}/storage/{storage}/download-url)). Tested with provider `0.122.0`.
+- **In bash, `!` inside double quotes triggers history expansion**, so the token ID goes in single quotes.

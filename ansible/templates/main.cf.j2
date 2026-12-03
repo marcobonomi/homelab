@@ -1,0 +1,25 @@
+# Managed by Ansible (ansible/smtp.yml). Outbound relay only, see ADR 9.
+compatibility_level = 3.6
+myhostname = smtp.server.internal.marcobonomi.com
+inet_interfaces = all
+inet_protocols = ipv4
+
+# No local delivery: everything is relayed to Cloudflare.
+mydestination =
+local_recipient_maps =
+local_transport = error:local delivery is disabled
+
+# Only the listed senders may relay.
+mynetworks = 127.0.0.0/8{% for ip in relay_senders %} {{ ip }}/32{% endfor %}
+
+smtpd_relay_restrictions = permit_mynetworks, reject
+
+# Cloudflare accepts submission on port 465 with implicit TLS only.
+relayhost = [smtp.mx.cloudflare.net]:465
+smtp_tls_wrappermode = yes
+smtp_tls_security_level = secure
+smtp_tls_CAfile = /etc/ssl/certs/ca-certificates.crt
+smtp_sasl_auth_enable = yes
+smtp_sasl_password_maps = texthash:/etc/postfix/sasl_passwd
+smtp_sasl_security_options = noanonymous
+smtp_sasl_tls_security_options = noanonymous
