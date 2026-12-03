@@ -2,7 +2,7 @@
 
 Date: 2026-11-29
 
-Status: Accepted; the GitHub CLI login is amended by [ADR 7](0007-github-cli-login-in-a-volume.md)
+Status: Accepted; the GitHub CLI login is amended by [ADR 7](0007-github-cli-login-in-a-volume.md), and updates by [ADR 11](0011-claude-code-updates.md)
 
 ## Context
 
