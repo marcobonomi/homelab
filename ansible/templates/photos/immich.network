@@ -1,0 +1,4 @@
+# Immich server, database and Redis. Internal: no traffic leaves this network.
+[Network]
+NetworkName=immich
+Internal=true

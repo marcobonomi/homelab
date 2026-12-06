@@ -1,0 +1,17 @@
+[Unit]
+Description=Immich Redis (Valkey)
+
+[Container]
+ContainerName=immich_redis
+Image=docker.io/valkey/valkey:9@sha256:418652cfb58ef879d4978c33553735d7147016032d5aefaa14c828e611eb9dfd
+Network=immich.network
+NoNewPrivileges=true
+HealthCmd=redis-cli ping | grep -q PONG || exit 1
+HealthInterval=30s
+
+[Service]
+Restart=always
+TimeoutStartSec=900
+
+[Install]
+WantedBy=multi-user.target

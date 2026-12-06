@@ -30,7 +30,7 @@ The server VLAN advertises IPv6, so a guest gets a SLAAC address unless IPv6 is 
 
 ## Decision
 
-- Operating system: Debian 13.
+- Operating system: Debian 13. Applies to LXC containers; the operating system for virtual machines is decided with the first one.
 - VMID: VLAN ID and last octet of the IPv4 address.
 - Names: `<host>.<zone>.internal.marcobonomi.com`, where the zone names the VLAN (`mgmt`, `server`). The host is named after the service, not the software.
 - Storage: LXC templates on `assets`, root disks on `zfs-fast`, large data on `zfs-bulk`.

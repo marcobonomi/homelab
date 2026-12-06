@@ -1,0 +1,28 @@
+[Unit]
+Description=Immich server
+Requires=immich-redis.service immich-database.service
+After=immich-redis.service immich-database.service
+
+[Container]
+ContainerName=immich_server
+Image=ghcr.io/immich-app/immich-server:v3.4.1@sha256:7c489add298fc2f92cda4c777de6462aa206877e04087b815f62c7664af0b53b
+# proxy reaches Traefik and the Internet; immich reaches the database and Redis.
+Network=proxy.network
+Network=immich.network
+EnvironmentFile=/etc/immich/immich.env
+Volume=/mnt/hdd/data:/data
+Volume=/mnt/ssd/thumbs:/data/thumbs
+Volume=/mnt/ssd/encoded-video:/data/encoded-video
+Volume=/mnt/ssd/profile:/data/profile
+Volume=/mnt/hdd/backups:/data/backups
+Volume=/etc/localtime:/etc/localtime:ro
+NoNewPrivileges=true
+HealthCmd=immich-healthcheck
+HealthInterval=30s
+
+[Service]
+Restart=always
+TimeoutStartSec=900
+
+[Install]
+WantedBy=multi-user.target

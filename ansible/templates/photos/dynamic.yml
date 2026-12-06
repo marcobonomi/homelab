@@ -1,0 +1,19 @@
+tls:
+  options:
+    default:
+      # Refuse TLS connections without a host name, or for a host name that matches no certificate.
+      sniStrict: true
+
+http:
+  routers:
+    immich:
+      rule: Host(`photos.server.internal.marcobonomi.com`)
+      entryPoints:
+        - websecure
+      service: immich
+
+  services:
+    immich:
+      loadBalancer:
+        servers:
+          - url: http://immich_server:2283
