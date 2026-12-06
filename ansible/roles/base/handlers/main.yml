@@ -1,0 +1,6 @@
+# The same service applies the file at boot. Unlike `sysctl --system`, it
+# skips the keys an unprivileged container may not set.
+- name: Apply sysctl settings
+  ansible.builtin.service:
+    name: systemd-sysctl
+    state: restarted

@@ -11,10 +11,11 @@ pveum role add TofuDownload --privs "Sys.AccessNetwork"
 pveum role add TofuBridge --privs "SDN.Use"
 pveum acl modify /pool/tofu --roles TofuGuests --users tofu@pve --tokens 'tofu@pve!homelab'
 pveum acl modify /storage/zfs-fast --roles TofuDisks --users tofu@pve --tokens 'tofu@pve!homelab'
+pveum acl modify /storage/zfs-bulk --roles TofuDisks --users tofu@pve --tokens 'tofu@pve!homelab'
 pveum acl modify /storage/assets --roles TofuTemplates --users tofu@pve --tokens 'tofu@pve!homelab'
 pveum acl modify /nodes/pve01 --roles TofuDownload --users tofu@pve --tokens 'tofu@pve!homelab'
 pveum acl modify /sdn/zones/localnetwork/vmbr0 --roles TofuBridge --users tofu@pve --tokens 'tofu@pve!homelab'
-for p in /pool/tofu /storage/zfs-fast /storage/assets /nodes/pve01 /sdn/zones/localnetwork/vmbr0; do pveum acl modify "$p" --roles PVEAuditor --users tofu@pve --tokens 'tofu@pve!homelab'; done
+for p in /pool/tofu /storage/zfs-fast /storage/zfs-bulk /storage/assets /nodes/pve01 /sdn/zones/localnetwork/vmbr0; do pveum acl modify "$p" --roles PVEAuditor --users tofu@pve --tokens 'tofu@pve!homelab'; done
 pveum user token permissions tofu@pve homelab
 ```
 

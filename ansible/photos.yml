@@ -1,0 +1,140 @@
+# Photo library: Immich behind Traefik, run by Podman with Quadlet. Run with:
+#   sops exec-env secrets.sops.yaml 'ansible-playbook photos.yml'
+- name: Photo library
+  hosts: photos
+
+  vars:
+    photos_db_password: "{{ lookup('ansible.builtin.env', 'IMMICH_DB_PASSWORD') }}"
+    photos_cloudflare_dns_token: "{{ lookup('ansible.builtin.env', 'CLOUDFLARE_DNS_API_TOKEN') }}"
+    photos_acme_email: "{{ lookup('ansible.builtin.env', 'ACME_EMAIL') }}"
+    # Files with secrets, and the services that must restart when each one changes.
+    photos_secret_files:
+      - { src: immich.env.j2, dest: /etc/immich/immich.env, services: [immich-server] }
+      - { src: postgres.env.j2, dest: /etc/immich/postgres.env, services: [immich-database] }
+      - { src: traefik.env.j2, dest: /etc/traefik/traefik.env, services: [traefik] }
+    # Other files. Traefik watches its dynamic configuration, so a change needs no restart.
+    photos_config_files:
+      - { src: traefik.yml.j2, dest: /etc/traefik/traefik.yml, services: [traefik] }
+      - { src: dynamic.yml, dest: /etc/traefik/dynamic/config.yml, services: [] }
+      - { src: proxy.network, dest: /etc/containers/systemd/proxy.network, services: [immich-server, traefik] }
+      - { src: immich.network, dest: /etc/containers/systemd/immich.network,
+          services: [immich-database, immich-redis, immich-server] }
+      - { src: immich-database.container, dest: /etc/containers/systemd/immich-database.container,
+          services: [immich-database] }
+      - { src: immich-redis.container, dest: /etc/containers/systemd/immich-redis.container, services: [immich-redis] }
+      - { src: immich-server.container, dest: /etc/containers/systemd/immich-server.container,
+          services: [immich-server] }
+      - { src: traefik.container, dest: /etc/containers/systemd/traefik.container, services: [traefik] }
+
+  pre_tasks:
+    # Immich accepts only letters and digits in the database password (example.env of the release).
+    - name: Check that the secrets are set
+      ansible.builtin.assert:
+        that:
+          - photos_db_password is match('^[A-Za-z0-9]{32,}$')
+          - photos_cloudflare_dns_token | length > 0
+          - photos_acme_email | length > 0
+        fail_msg: >-
+          IMMICH_DB_PASSWORD (at least 32 letters and digits), CLOUDFLARE_DNS_API_TOKEN or ACME_EMAIL
+          is missing; run the playbook through sops exec-env.
+      no_log: true
+
+  roles:
+    - base
+
+  tasks:
+    - name: Install Podman
+      ansible.builtin.apt:
+        name: podman
+        update_cache: true
+        cache_valid_time: 86400
+
+    - name: Create the configuration directories
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "{{ item.mode }}"
+      loop:
+        - { path: /etc/containers/systemd, mode: "0755" }
+        - { path: /etc/immich, mode: "0700" }
+        - { path: /etc/traefik, mode: "0755" }
+        - { path: /etc/traefik/dynamic, mode: "0755" }
+        - { path: /var/lib/traefik/letsencrypt, mode: "0700" }
+
+    # The library on the data disks; the volumes are created by OpenTofu.
+    - name: Create the Immich data directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+      loop:
+        - /mnt/hdd/data
+        - /mnt/hdd/backups
+        - /mnt/ssd/thumbs
+        - /mnt/ssd/encoded-video
+        - /mnt/ssd/profile
+
+    # Created without owner and mode: the PostgreSQL image sets both at start.
+    - name: Create the database directory
+      ansible.builtin.file:
+        path: /mnt/ssd/db
+        state: directory # noqa: risky-file-permissions
+
+    # Each changed service restarts once, after all its files are written.
+    - name: Write the files with secrets
+      ansible.builtin.template:
+        src: "templates/photos/{{ item.src }}"
+        dest: "{{ item.dest }}"
+        owner: root
+        group: root
+        mode: "0600"
+      loop: "{{ photos_secret_files }}"
+      register: photos_secret_results
+      no_log: true
+      notify: Restart changed services
+
+    - name: Write the configuration files and Quadlet units
+      ansible.builtin.template:
+        src: "templates/photos/{{ item.src }}"
+        dest: "{{ item.dest }}"
+        owner: root
+        group: root
+        mode: "0644"
+      loop: "{{ photos_config_files }}"
+      loop_control:
+        label: "{{ item.dest }}"
+      register: photos_config_results
+      notify:
+        - Reload systemd
+        - Restart changed services
+
+    # Quadlet generates the services at daemon-reload; they cannot be enabled, [Install] starts them at boot.
+    - name: Apply pending changes before starting the services
+      ansible.builtin.meta: flush_handlers
+
+    - name: Start the services
+      ansible.builtin.systemd_service:
+        name: "{{ item }}"
+        state: started
+      loop:
+        - immich-database
+        - immich-redis
+        - immich-server
+        - traefik
+
+  handlers:
+    - name: Reload systemd
+      ansible.builtin.systemd_service:
+        daemon_reload: true
+
+    - name: Restart changed services
+      ansible.builtin.systemd_service:
+        name: "{{ item }}"
+        state: restarted
+      loop: >-
+        {{ (photos_secret_results.results + photos_config_results.results)
+        | selectattr('changed') | map(attribute='item.services') | flatten | unique }}

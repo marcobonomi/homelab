@@ -1,0 +1,3 @@
+# Traefik and the Immich server only.
+[Network]
+NetworkName=proxy

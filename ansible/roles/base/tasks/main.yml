@@ -1,0 +1,70 @@
+# Configuration shared by every guest created by this repository (ADR 10).
+
+# unattended-upgrades touches this file after each successful run.
+- name: Read when unattended-upgrades last succeeded
+  ansible.builtin.stat:
+    path: /var/lib/apt/periodic/upgrade-stamp
+  register: base_upgrade_stamp
+
+# A new guest has no stamp; a stale one means automatic upgrades are failing.
+- name: Upgrade all packages unless unattended-upgrades did it recently
+  ansible.builtin.apt:
+    update_cache: true
+    upgrade: safe
+  when: >-
+    not base_upgrade_stamp.stat.exists
+    or now().timestamp() - base_upgrade_stamp.stat.mtime > 2 * 86400
+
+- name: Set the authorized SSH keys
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../ssh/authorized_keys"
+    dest: /root/.ssh/authorized_keys
+    owner: root
+    group: root
+    mode: "0600"
+
+# The VLAN advertises IPv6, but the guest conventions use IPv4 only (ADR 10).
+- name: Disable IPv6
+  ansible.builtin.copy:
+    content: |
+      net.ipv6.conf.all.disable_ipv6 = 1
+      net.ipv6.conf.default.disable_ipv6 = 1
+    dest: /etc/sysctl.d/90-disable-ipv6.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Apply sysctl settings
+
+# Debian stable and security updates are installed daily, without a pull request (ADR 9).
+- name: Install unattended-upgrades
+  ansible.builtin.apt:
+    name: unattended-upgrades
+    update_cache: true
+    cache_valid_time: 86400
+
+- name: Enable daily unattended upgrades
+  ansible.builtin.copy:
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+    dest: /etc/apt/apt.conf.d/20auto-upgrades
+    owner: root
+    group: root
+    mode: "0644"
+
+# Restarts services that still use replaced libraries after an upgrade.
+- name: Install needrestart
+  ansible.builtin.apt:
+    name: needrestart
+
+# Run by unattended-upgrades, the default interactive mode falls back to
+# list only. The kernel belongs to the Proxmox host, so kernel hints are off.
+- name: Let needrestart restart services automatically
+  ansible.builtin.copy:
+    content: |
+      $nrconf{restart} = 'a';
+      $nrconf{kernelhints} = 0;
+    dest: /etc/needrestart/conf.d/homelab.conf
+    owner: root
+    group: root
+    mode: "0644"
