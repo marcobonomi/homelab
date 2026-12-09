@@ -1,0 +1,121 @@
+# Personal finance: Wealthfolio behind Traefik, run by Podman with Quadlet (ADR 14). Run with:
+#   sops exec-env secrets.sops.yaml 'ansible-playbook finance.yml'
+- name: Personal finance
+  hosts: finance
+
+  vars:
+    finance_secret_key: "{{ lookup('ansible.builtin.env', 'WEALTHFOLIO_SECRET_KEY') }}"
+    finance_password_hash: "{{ lookup('ansible.builtin.env', 'WEALTHFOLIO_PASSWORD_HASH') }}"
+    finance_cloudflare_dns_token: "{{ lookup('ansible.builtin.env', 'FINANCE_CLOUDFLARE_DNS_API_TOKEN') }}"
+    finance_acme_email: "{{ lookup('ansible.builtin.env', 'ACME_EMAIL') }}"
+    # Files with secrets, and the services that must restart when each one changes.
+    finance_secret_files:
+      - { src: wealthfolio.env.j2, dest: /etc/wealthfolio/wealthfolio.env, services: [wealthfolio] }
+      - { src: traefik.env.j2, dest: /etc/traefik/traefik.env, services: [traefik] }
+    # Other files. Traefik watches its dynamic configuration, so a change needs no restart.
+    finance_config_files:
+      - { src: traefik.yml.j2, dest: /etc/traefik/traefik.yml, services: [traefik] }
+      - { src: dynamic.yml, dest: /etc/traefik/dynamic/config.yml, services: [] }
+      - { src: proxy.network, dest: /etc/containers/systemd/proxy.network, services: [wealthfolio, traefik] }
+      - { src: wealthfolio.container, dest: /etc/containers/systemd/wealthfolio.container, services: [wealthfolio] }
+      - { src: traefik.container, dest: /etc/containers/systemd/traefik.container, services: [traefik] }
+
+  pre_tasks:
+    # openssl rand -base64 32 gives 44 characters.
+    - name: Check that the secrets are set
+      ansible.builtin.assert:
+        that:
+          - finance_secret_key | length >= 44
+          - finance_password_hash is match('^\$argon2id\$')
+          - finance_cloudflare_dns_token | length > 0
+          - finance_acme_email | length > 0
+        fail_msg: >-
+          WEALTHFOLIO_SECRET_KEY (openssl rand -base64 32), WEALTHFOLIO_PASSWORD_HASH (Argon2id),
+          FINANCE_CLOUDFLARE_DNS_API_TOKEN or ACME_EMAIL is missing; run the playbook through sops exec-env.
+      no_log: true
+
+  roles:
+    - base
+
+  tasks:
+    - name: Install Podman
+      ansible.builtin.apt:
+        name: podman
+        update_cache: true
+        cache_valid_time: 86400
+
+    - name: Create the configuration directories
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "{{ item.mode }}"
+      loop:
+        - { path: /etc/containers/systemd, mode: "0755" }
+        - { path: /etc/wealthfolio, mode: "0700" }
+        - { path: /etc/traefik, mode: "0755" }
+        - { path: /etc/traefik/dynamic, mode: "0755" }
+        - { path: /var/lib/traefik/letsencrypt, mode: "0700" }
+
+    # On the data disk created by OpenTofu; the image runs as user 1000.
+    - name: Create the Wealthfolio data directory
+      ansible.builtin.file:
+        path: /mnt/ssd/data
+        state: directory
+        owner: "1000"
+        group: "1000"
+        mode: "0700"
+
+    # Each changed service restarts once, after all its files are written.
+    - name: Write the files with secrets
+      ansible.builtin.template:
+        src: "templates/finance/{{ item.src }}"
+        dest: "{{ item.dest }}"
+        owner: root
+        group: root
+        mode: "0600"
+      loop: "{{ finance_secret_files }}"
+      register: finance_secret_results
+      no_log: true
+      notify: Restart changed services
+
+    - name: Write the configuration files and Quadlet units
+      ansible.builtin.template:
+        src: "templates/finance/{{ item.src }}"
+        dest: "{{ item.dest }}"
+        owner: root
+        group: root
+        mode: "0644"
+      loop: "{{ finance_config_files }}"
+      loop_control:
+        label: "{{ item.dest }}"
+      register: finance_config_results
+      notify:
+        - Reload systemd
+        - Restart changed services
+
+    # Quadlet generates the services at daemon-reload; they cannot be enabled, [Install] starts them at boot.
+    - name: Apply pending changes before starting the services
+      ansible.builtin.meta: flush_handlers
+
+    - name: Start the services
+      ansible.builtin.systemd_service:
+        name: "{{ item }}"
+        state: started
+      loop:
+        - wealthfolio
+        - traefik
+
+  handlers:
+    - name: Reload systemd
+      ansible.builtin.systemd_service:
+        daemon_reload: true
+
+    - name: Restart changed services
+      ansible.builtin.systemd_service:
+        name: "{{ item }}"
+        state: restarted
+      loop: >-
+        {{ (finance_secret_results.results + finance_config_results.results)
+        | selectattr('changed') | map(attribute='item.services') | flatten | unique }}

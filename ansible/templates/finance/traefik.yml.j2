@@ -1,0 +1,40 @@
+global:
+  # No calls home: no release check and no usage statistics.
+  checkNewVersion: false
+  sendAnonymousUsage: false
+  # Drop request headers whose names alias another, such as X_Auth_User for X-Auth-User.
+  aliasHeadersStrategy: delete
+
+log:
+  level: INFO
+
+entryPoints:
+  web:
+    address: ":80"
+    http:
+      redirections:
+        entryPoint:
+          to: websecure
+          scheme: https
+          permanent: true
+  websecure:
+    address: ":443"
+    http:
+      tls:
+        certResolver: le
+
+# The file provider only: Traefik gets no access to the Podman socket.
+providers:
+  file:
+    filename: /dynamic/config.yml
+
+certificatesResolvers:
+  le:
+    acme:
+      email: "{{ finance_acme_email }}"
+      storage: /letsencrypt/acme.json
+      dnsChallenge:
+        provider: cloudflare
+        resolvers:
+          - "1.1.1.1:53"
+          - "1.0.0.1:53"

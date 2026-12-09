@@ -8,3 +8,7 @@ all:
       ansible_host: 10.20.0.30
       ansible_user: root
       ansible_python_interpreter: /usr/bin/python3
+    finance:
+      ansible_host: 10.20.0.35
+      ansible_user: root
+      ansible_python_interpreter: /usr/bin/python3

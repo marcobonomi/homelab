@@ -1,0 +1,19 @@
+tls:
+  options:
+    default:
+      # Refuse TLS connections without a host name, or for a host name that matches no certificate.
+      sniStrict: true
+
+http:
+  routers:
+    wealthfolio:
+      rule: Host(`finance.server.internal.marcobonomi.com`)
+      entryPoints:
+        - websecure
+      service: wealthfolio
+
+  services:
+    wealthfolio:
+      loadBalancer:
+        servers:
+          - url: http://wealthfolio:8088
