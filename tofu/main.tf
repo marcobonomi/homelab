@@ -162,3 +162,80 @@ resource "proxmox_virtual_environment_container" "photos" {
     ignore_changes = [initialization[0].user_account]
   }
 }
+
+# Personal finance (Wealthfolio, ADR 14), following the guest conventions of ADR 10.
+resource "proxmox_virtual_environment_container" "finance" {
+  description = "Personal finance (Wealthfolio), managed by OpenTofu."
+
+  node_name     = local.node
+  vm_id         = 2035
+  pool_id       = "tofu"
+  unprivileged  = true
+  start_on_boot = true
+  protection    = true
+
+  features {
+    nesting = true
+  }
+
+  operating_system {
+    template_file_id = proxmox_download_file.debian_13.id
+    type             = "debian"
+  }
+
+  cpu {
+    cores = 1
+  }
+
+  memory {
+    dedicated = 1024
+    swap      = 512
+  }
+
+  disk {
+    datastore_id = "zfs-fast"
+    size         = 8
+  }
+
+  # The provider leaves mount points out of backups unless backup is true.
+  mount_point {
+    volume        = "zfs-fast"
+    size          = "4G"
+    path          = "/mnt/ssd"
+    backup        = true
+    mount_options = ["noatime", "nodev", "nosuid"]
+  }
+
+  network_interface {
+    name    = "eth0"
+    bridge  = "vmbr0"
+    vlan_id = 20
+  }
+
+  initialization {
+    hostname = "finance"
+
+    dns {
+      domain  = "server.internal.marcobonomi.com"
+      servers = ["10.20.0.254"]
+    }
+
+    ip_config {
+      ipv4 {
+        address = "10.20.0.35/24"
+        gateway = "10.20.0.254"
+      }
+    }
+
+    user_account {
+      keys = local.ssh_keys
+    }
+  }
+
+  lifecycle {
+    # The mount point holds the financial data.
+    prevent_destroy = true
+    # The provider replaces the container when the keys change; Ansible manages them after creation (ADR 8).
+    ignore_changes = [initialization[0].user_account]
+  }
+}

@@ -1,0 +1,22 @@
+[Unit]
+Description=Wealthfolio
+Wants=network-online.target
+After=network-online.target
+
+[Container]
+ContainerName=wealthfolio
+Image=docker.io/wealthfolio/wealthfolio:3.13.1@sha256:a51bf08440ec3c517b728e4d5a7d9134cc564e1749eec45bd4f0b7f39573336e
+# proxy reaches Traefik and the Internet, for market data.
+Network=proxy.network
+EnvironmentFile=/etc/wealthfolio/wealthfolio.env
+Volume=/mnt/ssd/data:/data
+NoNewPrivileges=true
+HealthCmd=wget -q -O /dev/null http://127.0.0.1:8088/api/v1/healthz
+HealthInterval=30s
+
+[Service]
+Restart=always
+TimeoutStartSec=900
+
+[Install]
+WantedBy=multi-user.target
