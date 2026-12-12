@@ -11,6 +11,7 @@ Network=proxy.network
 EnvironmentFile=/etc/wealthfolio/wealthfolio.env
 Volume=/mnt/ssd/data:/data
 NoNewPrivileges=true
+Timezone=local
 HealthCmd=wget -q -O /dev/null http://127.0.0.1:8088/api/v1/healthz
 HealthInterval=30s
 
