@@ -68,3 +68,20 @@
     owner: root
     group: root
     mode: "0644"
+
+# Guests log and schedule in local time. Debian keeps the zone in both files;
+# containers that set Timezone=local in their Quadlet unit follow it.
+- name: Set the time zone file
+  ansible.builtin.copy:
+    content: "Europe/Rome\n"
+    dest: /etc/timezone
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Point the local time at the time zone
+  ansible.builtin.file:
+    src: /usr/share/zoneinfo/Europe/Rome
+    dest: /etc/localtime
+    state: link
+    force: true
