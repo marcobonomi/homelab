@@ -13,7 +13,7 @@ COPY scripts/install-tofu.sh /tmp/scripts/
 RUN bash /tmp/scripts/install-tofu.sh && rm -rf /tmp/scripts
 
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends python3-venv \
+  && apt-get install -y --no-install-recommends make python3-venv \
   && rm -rf /var/lib/apt/lists/*
 
 COPY scripts/install-ansible.sh /tmp/scripts/

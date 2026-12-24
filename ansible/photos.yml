@@ -1,5 +1,5 @@
 # Photo library: Immich behind Traefik, run by Podman with Quadlet. Run with:
-#   sops exec-env secrets.sops.yaml 'ansible-playbook photos.yml'
+#   make play-photos (from the repository root)
 - name: Photo library
   hosts: photos
 

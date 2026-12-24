@@ -1,5 +1,5 @@
 # Outbound mail relay (ADR 9). Run with:
-#   sops exec-env secrets.sops.yaml 'ansible-playbook smtp.yml'
+#   make play-smtp (from the repository root)
 - name: Outbound mail relay
   hosts: smtp
 
