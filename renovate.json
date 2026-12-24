@@ -41,9 +41,14 @@
       "enabled": false
     },
     {
-      "description": "The install script and required_version must move together.",
+      "description": "Dev container tools are applied with one rebuild.",
+      "matchFileNames": [".devcontainer/**"],
+      "groupName": "dev container"
+    },
+    {
+      "description": "required_version must move with the OpenTofu install script.",
       "matchPackageNames": ["opentofu/opentofu"],
-      "groupName": "OpenTofu"
+      "groupName": "dev container"
     },
     {
       "description": "Immich and its database are released together.",
