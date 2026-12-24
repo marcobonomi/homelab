@@ -1,5 +1,5 @@
 # Personal finance: Wealthfolio behind Traefik, run by Podman with Quadlet (ADR 14). Run with:
-#   sops exec-env secrets.sops.yaml 'ansible-playbook finance.yml'
+#   make play-finance (from the repository root)
 - name: Personal finance
   hosts: finance
 

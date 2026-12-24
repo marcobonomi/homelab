@@ -75,6 +75,11 @@ purposes it serves, what it costs to maintain and how to back out of it.
 - Six-month test: could I maintain it after six months away, reading only this
   repository?
 
+## Usage
+
+OpenTofu and Ansible run from the repository root through the [`Makefile`](Makefile)
+([ADR 16](docs/adr/0016-command-shortcuts-with-make.md)).
+
 ## Roadmap
 
 - [x] Purpose and principles
