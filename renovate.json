@@ -1,0 +1,60 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "semanticCommits": "enabled",
+  "customManagers": [
+    {
+      "description": "Tools downloaded by the dev container scripts, pinned by release tag and SHA-256.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.devcontainer/scripts/install-.+\\.sh$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\ntag=\"(?<currentValue>[^\"]+)\"\\nsha256=\"(?<currentDigest>[0-9a-f]{64})\""
+      ]
+    },
+    {
+      "description": "Ansible packages installed with pip.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.devcontainer/scripts/install-ansible\\.sh$/"],
+      "matchStrings": ["(?<depName>ansible-core|ansible-lint)==(?<currentValue>[0-9][^\\s]*)"],
+      "datasourceTemplate": "pypi"
+    },
+    {
+      "description": "The OpenTofu version in required_version, which the terraform manager reads as hashicorp/terraform.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^tofu/versions\\.tf$/"],
+      "matchStrings": ["required_version = \"(?<currentValue>[^\"]+)\""],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "opentofu/opentofu",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Providers and modules come from the OpenTofu registry.",
+      "matchDatasources": ["terraform-provider", "terraform-module"],
+      "registryUrls": ["https://registry.opentofu.org"]
+    },
+    {
+      "description": "required_version is handled by the custom manager above.",
+      "matchManagers": ["terraform"],
+      "matchDepTypes": ["required_version"],
+      "enabled": false
+    },
+    {
+      "description": "The install script and required_version must move together.",
+      "matchPackageNames": ["opentofu/opentofu"],
+      "groupName": "OpenTofu"
+    },
+    {
+      "description": "Immich and its database are released together.",
+      "matchPackageNames": ["ghcr.io/immich-app/**", "docker.io/altran1502/immich-server"],
+      "groupName": "Immich"
+    },
+    {
+      "description": "A PostgreSQL major version needs a data migration.",
+      "matchPackageNames": ["ghcr.io/immich-app/postgres"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    }
+  ]
+}
