@@ -54,7 +54,7 @@ This serves the first purpose, running the homelab.
 - Each pull request is applied before merging: `make check-<playbook>` and `make play-<playbook>` for images, `make plan` and `make apply` for the provider, a dev container rebuild for tools.
 - At each Immich release, changes to its `docker-compose.yml` are still ported by hand ([ADR 12](0012-podman-with-quadlet.md)).
 - Not covered: the Proxmox template URL in `tofu/main.tf`, the unpinned dependencies of the Ansible packages, and `devcontainer-lock.json`, which the `devcontainer` manager does not update.
-- Not yet checked: the `.terraform.lock.hcl` update from the OpenTofu registry, on the first provider pull request.
+- Provider updates: Renovate writes `.terraform.lock.hcl` without the hash of the release `manifest.json`, which `make init` adds; that line is committed to the pull request before merging (first seen with `0.127.0`).
 - Pull requests and commits appear under my account. Pull requests that change `.github/workflows/renovate.yaml` change code that holds the token, so they are reviewed line by line.
 - When the token expires, the workflow fails until a new one is stored.
 - Backing out: delete the workflow, `renovate.json`, the secret and the token; the `# renovate:` comments in the install scripts are harmless.
