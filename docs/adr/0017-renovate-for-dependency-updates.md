@@ -45,10 +45,12 @@ This serves the first purpose, running the homelab.
 - [`.github/workflows/renovate.yaml`](../../.github/workflows/renovate.yaml) runs daily and on demand, never on pull requests. The action is pinned by SHA and the Renovate image by tag and digest; Renovate updates both.
 - The token is the repository secret `RENOVATE_TOKEN`: a fine-grained PAT for this repository only, with the repository permissions the [Renovate docs](https://docs.renovatebot.com/modules/platform/github/) list: Commit statuses, Contents, Issues, Pull requests and Workflows read and write, Dependabot alerts read. It expires and is rotated.
 - No automerge: `main` reflects reality, so each update is applied before its pull request is merged.
+- `rebaseWhen` is `behind-base-branch`: updates are applied from their branch, so a branch behind `main` would undo the updates merged since. The default, `auto`, rebases only conflicted branches here, since there is no automerge and the ruleset does not require up-to-date branches ([`rebaseWhen`](https://docs.renovatebot.com/configuration-options/#rebasewhen)).
 
 ## Consequences
 
 - Tested: a local run (`--platform=local --dry-run=lookup`) finds every pinned dependency, the custom managers included, and proposes updates with their new digest or SHA-256, `immich-server` included.
+- After each merge, the workflow is run again, so that the other branches are rebased before the next one is applied.
 - Each pull request is applied before merging: `make check-<playbook>` and `make play-<playbook>` for images, `make plan` and `make apply` for the provider, a dev container rebuild for tools.
 - At each Immich release, changes to its `docker-compose.yml` are still ported by hand ([ADR 12](0012-podman-with-quadlet.md)).
 - Not covered: the Proxmox template URL in `tofu/main.tf`, the unpinned dependencies of the Ansible packages, and `devcontainer-lock.json`, which the `devcontainer` manager does not update.
