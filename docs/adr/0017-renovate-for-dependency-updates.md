@@ -39,7 +39,7 @@ This serves the first purpose, running the homelab.
 - [`renovate.json`](../../renovate.json) extends `config:recommended` and adds:
   - regex managers for the install scripts (release tag and SHA-256), the Ansible packages (PyPI) and `required_version` (OpenTofu releases); the `terraform` manager reads `required_version` as `hashicorp/terraform`, so its own entry is disabled;
   - the OpenTofu registry for providers;
-  - groups for OpenTofu and for Immich; no PostgreSQL major update for Immich, since it needs a data migration.
+  - a "dev container" group for everything under `.devcontainer/` and `required_version`, so that each update needs one rebuild; services stay in separate pull requests, so that a failure points to one update; a group for Immich; no PostgreSQL major update for Immich, since it needs a data migration.
 - `immich-server` is pulled from Docker Hub (`docker.io/altran1502/immich-server`), which the Immich release workflow also publishes to ([docker.yml](https://github.com/immich-app/immich/blob/main/.github/workflows/docker.yml)), with the same digest. On ghcr.io it has about 35,000 tags over 36 pages, and ghcr.io answers 429 without `Retry-After` partway through, so the lookup failed there; Docker Hub has 568 tags.
 - The install scripts keep the release tag (`tag="v1.13.9"`), because the datasource looks the release up by that exact tag.
 - [`.github/workflows/renovate.yaml`](../../.github/workflows/renovate.yaml) runs daily and on demand, never on pull requests. The action is pinned by SHA and the Renovate image by tag and digest; Renovate updates both.
