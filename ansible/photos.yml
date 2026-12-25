@@ -77,6 +77,7 @@
         - /mnt/ssd/thumbs
         - /mnt/ssd/encoded-video
         - /mnt/ssd/profile
+        - /mnt/ssd/cache
 
     # Created without owner and mode: the PostgreSQL image sets both at start.
     - name: Create the database directory

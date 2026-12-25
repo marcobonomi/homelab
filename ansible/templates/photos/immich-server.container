@@ -15,6 +15,8 @@ Volume=/mnt/ssd/thumbs:/data/thumbs
 Volume=/mnt/ssd/encoded-video:/data/encoded-video
 Volume=/mnt/ssd/profile:/data/profile
 Volume=/mnt/hdd/backups:/data/backups
+# Recommended since v4: ephemeral data, such as reverse geocoding, kept on fast storage.
+Volume=/mnt/ssd/cache:/cache
 Volume=/etc/localtime:/etc/localtime:ro
 NoNewPrivileges=true
 HealthCmd=immich-healthcheck
