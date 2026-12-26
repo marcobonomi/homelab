@@ -21,3 +21,27 @@ variable "mac_pc_marco" {
   type        = string
   sensitive   = true
 }
+
+variable "mac_netbird_server" {
+  description = "MAC address of the NetBird server in the DMZ network, from secrets.sops.yaml."
+  type        = string
+  sensitive   = true
+}
+
+variable "mac_pbs" {
+  description = "MAC address of the Proxmox Backup Server, from secrets.sops.yaml."
+  type        = string
+  sensitive   = true
+}
+
+variable "mac_pve01" {
+  description = "MAC address of the Proxmox VE host, from secrets.sops.yaml."
+  type        = string
+  sensitive   = true
+}
+
+variable "mac_vaultwarden" {
+  description = "MAC address of the Vaultwarden guest, from secrets.sops.yaml."
+  type        = string
+  sensitive   = true
+}
