@@ -45,3 +45,15 @@ variable "mac_vaultwarden" {
   type        = string
   sensitive   = true
 }
+
+variable "wifi_iot_passphrase" {
+  description = "Passphrase of the IOT Wi-Fi network, from secrets.sops.yaml."
+  type        = string
+  sensitive   = true
+}
+
+variable "wifi_iot_ssid" {
+  description = "SSID of the IOT Wi-Fi network, from secrets.sops.yaml."
+  type        = string
+  sensitive   = true
+}
