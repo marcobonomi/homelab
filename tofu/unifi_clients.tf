@@ -16,6 +16,12 @@ resource "unifi_client" "pbs" {
   fixed_ip = "10.40.0.30"
 }
 
+resource "unifi_client" "photos" {
+  mac              = proxmox_virtual_environment_container.photos.network_interface[0].mac_address
+  fixed_ip         = "10.20.0.30"
+  local_dns_record = "photos.server.internal.marcobonomi.com"
+}
+
 resource "unifi_client" "pve01" {
   mac              = var.mac_pve01
   name             = "PVE01"
