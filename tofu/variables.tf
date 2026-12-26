@@ -57,3 +57,15 @@ variable "wifi_iot_ssid" {
   type        = string
   sensitive   = true
 }
+
+variable "pbs_token_secret" {
+  description = "Secret of the Proxmox Backup Server token pve01@pbs!backup, from secrets.sops.yaml."
+  type        = string
+  sensitive   = true
+}
+
+variable "pbs_encryption_key" {
+  description = "Backup encryption key: the content of /etc/pve/priv/storage/pbs.enc, from secrets.sops.yaml."
+  type        = string
+  sensitive   = true
+}
