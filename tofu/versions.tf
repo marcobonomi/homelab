@@ -6,6 +6,10 @@ terraform {
       source  = "bpg/proxmox"
       version = "0.127.0"
     }
+    unifi = {
+      source  = "ubiquiti-community/unifi"
+      version = "0.70.1"
+    }
   }
 
   encryption {
