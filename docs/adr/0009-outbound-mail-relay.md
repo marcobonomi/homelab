@@ -2,7 +2,7 @@
 
 Date: 2026-12-01
 
-Status: Accepted
+Status: Accepted; mail from `pve01` is amended by [ADR 19](0019-host-mail-through-the-relay.md)
 
 ## Context
 

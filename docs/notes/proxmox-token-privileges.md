@@ -19,6 +19,16 @@ for p in /pool/tofu /storage/zfs-fast /storage/zfs-bulk /storage/assets /nodes/p
 pveum user token permissions tofu@pve homelab
 ```
 
+For the backup job and the Proxmox Backup Server storage ([ADR 20](../adr/0020-backup-job-and-storage-in-opentofu.md)):
+
+```sh
+pveum role add TofuBackupJobs --privs "Sys.Modify"
+pveum role add TofuStorage --privs "Datastore.Allocate"
+pveum acl modify / --roles TofuBackupJobs --users tofu@pve --tokens 'tofu@pve!homelab'
+pveum acl modify /storage --roles TofuStorage --users tofu@pve --tokens 'tofu@pve!homelab'
+pveum acl modify /storage --roles PVEAuditor --users tofu@pve --tokens 'tofu@pve!homelab'
+```
+
 - **A role on a deeper path replaces the inherited ones.** An ACL on a path overrides what the path inherits from above ([pveum](https://pve.proxmox.com/pve-docs/pveum.1.html)). Without `PVEAuditor` on each path, the token lost `VM.Audit` on its own pool.
 - **A privilege-separated token needs every ACL twice.** It holds only the permissions that both the user and the token have, so the user and the token get the same roles.
 - **The pool keeps existing guests out of reach.** Every guest in the pool inherits the permissions on `/pool/tofu`, and guests outside the pool keep only the read-only `PVEAuditor` from `/`.
