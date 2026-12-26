@@ -75,4 +75,4 @@ The guest type is decided in [ADR 8](0008-ansible-for-guest-configuration.md).
 - `pve01` may relay, but its notification target is configured with the virtualization host, later in the roadmap.
 - The Cloudflare token expires on 2027-12-01 and must be renewed before then.
 - `needrestart` never restarts `dbus` and `systemd-logind` by default; they pick up new libraries when the container restarts.
-- Backing out: remove the container from `tofu/main.tf` and apply, revoke the Cloudflare token, offboard the domain from Email Sending, and delete `ansible/smtp.yml` and its template. No data is lost.
+- Backing out: remove the container from `tofu/pve01_containers.tf` and apply, revoke the Cloudflare token, offboard the domain from Email Sending, and delete `ansible/smtp.yml` and its template. No data is lost.
