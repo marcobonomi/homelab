@@ -30,6 +30,8 @@ resource "proxmox_virtual_environment_vm" "this" {
   on_boot       = true
   protection    = length(var.data_disks) > 0
   scsi_hardware = "virtio-scsi-single"
+  # A PCI Express device needs the q35 machine type.
+  machine = var.gpu_mapping == null ? null : "q35"
 
   # Ansible starts the agent after creation, so the provider must not wait for it.
   agent {
@@ -76,6 +78,17 @@ resource "proxmox_virtual_environment_vm" "this" {
       size         = disk.value.size
       discard      = "on"
       ssd          = disk.value.ssd
+    }
+  }
+
+  # Proxmox VE assigns a free device of the mapping at each start.
+  dynamic "hostpci" {
+    for_each = var.gpu_mapping[*]
+
+    content {
+      device  = "hostpci0"
+      mapping = hostpci.value
+      pcie    = true
     }
   }
 

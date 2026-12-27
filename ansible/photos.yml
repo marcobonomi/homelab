@@ -16,6 +16,7 @@
     photos_config_files:
       - { src: traefik.yml.j2, dest: /etc/traefik/traefik.yml, services: [traefik] }
       - { src: dynamic.yml, dest: /etc/traefik/dynamic/config.yml, services: [] }
+      - { src: immich.yml, dest: /etc/immich/immich.yml, services: [immich-server] }
       - { src: proxy.network, dest: /etc/containers/systemd/proxy.network, services: [immich-server, traefik] }
       - { src: immich.network, dest: /etc/containers/systemd/immich.network,
           services: [immich-database, immich-redis, immich-server] }
@@ -24,6 +25,8 @@
       - { src: immich-redis.container, dest: /etc/containers/systemd/immich-redis.container, services: [immich-redis] }
       - { src: immich-server.container, dest: /etc/containers/systemd/immich-server.container,
           services: [immich-server] }
+      - { src: immich-machine-learning.container, dest: /etc/containers/systemd/immich-machine-learning.container,
+          services: [immich-machine-learning] }
       - { src: traefik.container, dest: /etc/containers/systemd/traefik.container, services: [traefik] }
 
   pre_tasks:
@@ -46,6 +49,7 @@
         data_disk_list:
           - { interface: scsi1, path: /mnt/ssd }
           - { interface: scsi2, path: /mnt/hdd }
+    - gpu
 
   tasks:
     - name: Install Podman
@@ -83,6 +87,7 @@
         - /mnt/ssd/encoded-video
         - /mnt/ssd/profile
         - /mnt/ssd/cache
+        - /mnt/ssd/model-cache
 
     # Created without owner and mode: the PostgreSQL image sets both at start.
     - name: Create the database directory
@@ -131,6 +136,7 @@
         - immich-database
         - immich-redis
         - immich-server
+        - immich-machine-learning
         - traefik
 
   handlers:

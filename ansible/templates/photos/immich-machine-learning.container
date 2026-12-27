@@ -1,0 +1,27 @@
+[Unit]
+Description=Immich machine learning
+Wants=network-online.target
+After=network-online.target
+
+[Container]
+ContainerName=immich_machine_learning
+# The openvino image runs the models on the Intel GPU.
+Image=ghcr.io/immich-app/immich-machine-learning:v4.0.1-openvino@sha256:c2134c95f5c721825a799852f27be7399bbb3fe84744425dc24ee9c998017ff4
+# proxy reaches the Immich server, and the Internet to download the models.
+Network=proxy.network
+AddDevice=/dev/dri/renderD128
+# One request at a time: concurrent ones may give wrong results on an Intel GPU, without an error.
+# https://github.com/immich-app/immich/issues/34562
+Environment=MACHINE_LEARNING_REQUEST_THREADS=1
+Volume=/mnt/ssd/model-cache:/cache
+NoNewPrivileges=true
+Timezone=local
+HealthCmd=python3 healthcheck.py
+HealthInterval=30s
+
+[Service]
+Restart=always
+TimeoutStartSec=900
+
+[Install]
+WantedBy=multi-user.target

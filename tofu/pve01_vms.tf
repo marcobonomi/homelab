@@ -50,8 +50,9 @@ module "photos" {
   host_number      = 25
   image_id         = proxmox_download_file.fedora_45_vm.id
   ssh_keys         = local.ssh_keys
-  cores            = 2
-  memory           = 5120
+  cores            = 4
+  memory           = 8192
+  gpu_mapping      = proxmox_hardware_mapping_pci.gpu.name
   system_disk_size = 16
 
   data_disks = [
