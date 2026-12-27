@@ -2,7 +2,7 @@
 
 Date: 2026-12-06
 
-Status: Accepted
+Status: Accepted; container 2030 is replaced by virtual machine 2025 in [ADR 21](0021-fedora-virtual-machines.md)
 
 ## Context
 

@@ -136,7 +136,7 @@ resource "unifi_firewall_policy" "allow_netbird_to_server_immich_https" {
   action               = "ALLOW"
   create_allow_respond = true
   destination = {
-    ips                = ["10.20.0.30"]
+    ips                = [module.photos.address]
     matching_target    = "IP"
     port               = "443"
     port_matching_type = "SPECIFIC"

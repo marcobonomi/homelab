@@ -2,7 +2,7 @@
 
 Date: 2026-12-01
 
-Status: Accepted; mail from `pve01` is amended by [ADR 19](0019-host-mail-through-the-relay.md)
+Status: Accepted; mail from `pve01` is amended by [ADR 19](0019-host-mail-through-the-relay.md), and the guest by [ADR 21](0021-fedora-virtual-machines.md)
 
 ## Context
 

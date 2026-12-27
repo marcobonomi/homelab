@@ -10,9 +10,10 @@ Network=proxy.network
 PublishPort=80:80
 PublishPort=443:443
 EnvironmentFile=/etc/traefik/traefik.env
-Volume=/var/lib/traefik/letsencrypt:/letsencrypt
-Volume=/etc/traefik/traefik.yml:/etc/traefik/traefik.yml:ro
-Volume=/etc/traefik/dynamic:/dynamic:ro
+# Z gives the files the SELinux label of this container.
+Volume=/var/lib/traefik/letsencrypt:/letsencrypt:Z
+Volume=/etc/traefik/traefik.yml:/etc/traefik/traefik.yml:ro,Z
+Volume=/etc/traefik/dynamic:/dynamic:ro,Z
 # Only binding ports 80 and 443 needs a capability; only /letsencrypt is writable.
 DropCapability=all
 AddCapability=CAP_NET_BIND_SERVICE

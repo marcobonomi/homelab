@@ -2,7 +2,7 @@
 
 Date: 2026-12-09
 
-Status: Accepted
+Status: Accepted; container 2035 is replaced by virtual machine 2040 in [ADR 21](0021-fedora-virtual-machines.md)
 
 ## Context
 

@@ -36,13 +36,15 @@
 
   roles:
     - base
+    - role: data_disk
+      vars:
+        data_disk_list:
+          - { interface: scsi1, path: /mnt/ssd }
 
   tasks:
     - name: Install Podman
-      ansible.builtin.apt:
+      ansible.builtin.dnf5:
         name: podman
-        update_cache: true
-        cache_valid_time: 86400
 
     - name: Create the configuration directories
       ansible.builtin.file:
@@ -58,7 +60,7 @@
         - { path: /etc/traefik/dynamic, mode: "0755" }
         - { path: /var/lib/traefik/letsencrypt, mode: "0700" }
 
-    # On the data disk created by OpenTofu; the image runs as user 1000.
+    # On the data disk; the image runs as user 1000.
     - name: Create the Wealthfolio data directory
       ansible.builtin.file:
         path: /mnt/ssd/data
