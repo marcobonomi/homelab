@@ -1,6 +1,6 @@
 # Shortcuts for OpenTofu and Ansible, run from the repository root (ADR 16).
 # Every target decrypts its secrets with sops exec-env, so it asks for the age passphrase (ADR 5).
-# Extra arguments go in ARGS, for example: make plan ARGS='-replace=proxmox_virtual_environment_container.smtp'
+# Extra arguments go in ARGS, for example: make plan ARGS='-replace=module.smtp.proxmox_virtual_environment_vm.this'
 
 ARGS ?=
 

@@ -2,7 +2,7 @@
 
 Date: 2026-12-01
 
-Status: Accepted
+Status: Accepted; the operating system and the address of new guests are amended by [ADR 21](0021-fedora-virtual-machines.md)
 
 ## Context
 

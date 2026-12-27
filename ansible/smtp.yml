@@ -21,21 +21,11 @@
     - base
 
   tasks:
-    - name: Skip the Postfix configuration prompt
-      ansible.builtin.debconf:
-        name: postfix
-        question: postfix/main_mailer_type
-        value: No configuration
-        vtype: select
-
     - name: Install Postfix
-      ansible.builtin.apt:
+      ansible.builtin.dnf5:
         name:
-          - ca-certificates
-          - libsasl2-modules
+          - cyrus-sasl-plain
           - postfix
-        update_cache: true
-        cache_valid_time: 86400
 
     - name: Configure Postfix
       ansible.builtin.template:

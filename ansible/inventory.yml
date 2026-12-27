@@ -5,10 +5,10 @@ all:
       ansible_user: root
       ansible_python_interpreter: /usr/bin/python3
     photos:
-      ansible_host: 10.20.0.30
+      ansible_host: 10.20.0.25
       ansible_user: root
       ansible_python_interpreter: /usr/bin/python3
     finance:
-      ansible_host: 10.20.0.35
+      ansible_host: 10.20.0.40
       ansible_user: root
       ansible_python_interpreter: /usr/bin/python3

@@ -17,8 +17,8 @@ Volume=/mnt/ssd/profile:/data/profile
 Volume=/mnt/hdd/backups:/data/backups
 # Recommended since v4: ephemeral data, such as reverse geocoding, kept on fast storage.
 Volume=/mnt/ssd/cache:/cache
-Volume=/etc/localtime:/etc/localtime:ro
 NoNewPrivileges=true
+Timezone=local
 HealthCmd=immich-healthcheck
 HealthInterval=30s
 

@@ -41,13 +41,16 @@
 
   roles:
     - base
+    - role: data_disk
+      vars:
+        data_disk_list:
+          - { interface: scsi1, path: /mnt/ssd }
+          - { interface: scsi2, path: /mnt/hdd }
 
   tasks:
     - name: Install Podman
-      ansible.builtin.apt:
+      ansible.builtin.dnf5:
         name: podman
-        update_cache: true
-        cache_valid_time: 86400
 
     - name: Create the configuration directories
       ansible.builtin.file:
@@ -63,7 +66,8 @@
         - { path: /etc/traefik/dynamic, mode: "0755" }
         - { path: /var/lib/traefik/letsencrypt, mode: "0700" }
 
-    # The library on the data disks; the volumes are created by OpenTofu.
+    # The library on the data disks. The SELinux type lets the containers use it, and new files inherit it;
+    # Z in the units would check the label of every photo at each start.
     - name: Create the Immich data directories
       ansible.builtin.file:
         path: "{{ item }}"
@@ -71,6 +75,7 @@
         owner: root
         group: root
         mode: "0755"
+        setype: container_file_t
       loop:
         - /mnt/hdd/data
         - /mnt/hdd/backups
@@ -84,6 +89,7 @@
       ansible.builtin.file:
         path: /mnt/ssd/db
         state: directory # noqa: risky-file-permissions
+        setype: container_file_t
 
     # Each changed service restarts once, after all its files are written.
     - name: Write the files with secrets

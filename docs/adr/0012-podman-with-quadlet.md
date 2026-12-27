@@ -2,7 +2,7 @@
 
 Date: 2026-12-06
 
-Status: Accepted
+Status: Accepted; the guests that run Podman are amended by [ADR 21](0021-fedora-virtual-machines.md)
 
 ## Context
 
