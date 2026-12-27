@@ -5,7 +5,7 @@
 
   vars:
     photos_db_password: "{{ lookup('ansible.builtin.env', 'IMMICH_DB_PASSWORD') }}"
-    photos_cloudflare_dns_token: "{{ lookup('ansible.builtin.env', 'CLOUDFLARE_DNS_API_TOKEN') }}"
+    photos_cloudflare_dns_token: "{{ lookup('ansible.builtin.env', 'PHOTOS_CLOUDFLARE_DNS_API_TOKEN') }}"
     photos_acme_email: "{{ lookup('ansible.builtin.env', 'ACME_EMAIL') }}"
     # Files with secrets, and the services that must restart when each one changes.
     photos_secret_files:
@@ -38,7 +38,7 @@
           - photos_cloudflare_dns_token | length > 0
           - photos_acme_email | length > 0
         fail_msg: >-
-          IMMICH_DB_PASSWORD (at least 32 letters and digits), CLOUDFLARE_DNS_API_TOKEN or ACME_EMAIL
+          IMMICH_DB_PASSWORD (at least 32 letters and digits), PHOTOS_CLOUDFLARE_DNS_API_TOKEN or ACME_EMAIL
           is missing; run the playbook through sops exec-env.
       no_log: true
 
