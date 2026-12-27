@@ -1,0 +1,30 @@
+[Unit]
+Description=Vaultwarden PostgreSQL
+
+[Container]
+ContainerName=vaultwarden-database
+Image=docker.io/library/postgres:17.12-trixie@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57
+Network=database.network
+EnvironmentFile=/etc/vaultwarden/postgres.env
+# Z gives the files the SELinux label of this container.
+Volume=/mnt/ssd/db:/var/lib/postgresql/data:Z
+# The postgres user of the image: starting as root would need capabilities.
+User=999
+Group=999
+DropCapability=all
+NoNewPrivileges=true
+Timezone=local
+ReadOnly=true
+Tmpfs=/run/postgresql:rw,size=16m,mode=3777
+# Over TCP, because the temporary server that creates the database listens only on the socket.
+HealthCmd=pg_isready -h 127.0.0.1 -U vaultwarden -d vaultwarden
+HealthInterval=10s
+# Vaultwarden starts when the database is ready.
+Notify=healthy
+
+[Service]
+Restart=always
+TimeoutStartSec=900
+
+[Install]
+WantedBy=multi-user.target

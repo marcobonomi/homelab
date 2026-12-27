@@ -8,6 +8,7 @@
     relay_senders:
       - 10.40.0.10 # pve01
       - 10.40.0.30 # Proxmox Backup Server
+      - 10.20.0.45 # passwords
     relay_token: "{{ lookup('ansible.builtin.env', 'CLOUDFLARE_EMAIL_SENDING_TOKEN') }}"
 
   pre_tasks:

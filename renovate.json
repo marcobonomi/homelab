@@ -58,7 +58,7 @@
     },
     {
       "description": "A PostgreSQL major version needs a data migration.",
-      "matchPackageNames": ["ghcr.io/immich-app/postgres"],
+      "matchPackageNames": ["ghcr.io/immich-app/postgres", "docker.io/library/postgres"],
       "matchUpdateTypes": ["major"],
       "enabled": false
     }

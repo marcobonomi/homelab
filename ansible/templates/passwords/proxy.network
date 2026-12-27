@@ -1,0 +1,3 @@
+# Traefik and Vaultwarden only.
+[Network]
+NetworkName=proxy

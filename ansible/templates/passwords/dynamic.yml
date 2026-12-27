@@ -1,0 +1,19 @@
+tls:
+  options:
+    default:
+      # Refuse TLS connections without a host name, or for a host name that matches no certificate.
+      sniStrict: true
+
+http:
+  routers:
+    vaultwarden:
+      rule: Host(`passwords.server.internal.marcobonomi.com`)
+      entryPoints:
+        - websecure
+      service: vaultwarden
+
+  services:
+    vaultwarden:
+      loadBalancer:
+        servers:
+          - url: http://vaultwarden:80

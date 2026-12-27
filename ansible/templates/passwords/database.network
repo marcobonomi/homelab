@@ -1,0 +1,4 @@
+# Vaultwarden and PostgreSQL only, with no way out of the guest.
+[Network]
+NetworkName=database
+Internal=true
