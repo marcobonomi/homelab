@@ -113,6 +113,25 @@ resource "unifi_firewall_policy" "allow_netbird_to_server_vaultwarden_https" {
   }
 }
 
+resource "unifi_firewall_policy" "allow_netbird_to_server_passwords_https" {
+  action               = "ALLOW"
+  create_allow_respond = true
+  destination = {
+    ips                = [module.passwords.address]
+    matching_target    = "IP"
+    port               = "443"
+    port_matching_type = "SPECIFIC"
+    zone_id            = unifi_firewall_zone.servers.id
+  }
+  ip_version = "IPV4"
+  name       = "ALLOW NETBIRD → SERVER | Passwords HTTPS"
+  protocol   = "tcp"
+  source = {
+    matching_target = "ANY"
+    zone_id         = unifi_firewall_zone.netbird.id
+  }
+}
+
 resource "unifi_firewall_policy" "allow_client_to_dmz_netbird_https" {
   action               = "ALLOW"
   create_allow_respond = true

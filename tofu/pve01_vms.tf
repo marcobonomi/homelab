@@ -40,6 +40,23 @@ module "finance" {
   ]
 }
 
+# Password manager (Vaultwarden, ADR 23).
+module "passwords" {
+  source = "./modules/fedora_vm"
+
+  name        = "passwords"
+  description = "Password manager (Vaultwarden), managed by OpenTofu."
+  node        = local.node
+  host_number = 45
+  image_id    = proxmox_download_file.fedora_45_vm.id
+  ssh_keys    = local.ssh_keys
+  memory      = 1536
+
+  data_disks = [
+    { datastore = "zfs-fast", size = 4, ssd = true }, # /mnt/ssd
+  ]
+}
+
 # Photo library (Immich, ADR 13).
 module "photos" {
   source = "./modules/fedora_vm"
