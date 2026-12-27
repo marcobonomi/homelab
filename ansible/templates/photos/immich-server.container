@@ -10,6 +10,8 @@ Image=docker.io/altran1502/immich-server:v4.0.1@sha256:f77527b0defb6cb2a031913d6
 Network=proxy.network
 Network=immich.network
 EnvironmentFile=/etc/immich/immich.env
+Environment=IMMICH_CONFIG_FILE=/etc/immich/immich.yml
+Volume=/etc/immich/immich.yml:/etc/immich/immich.yml:ro,Z
 Volume=/mnt/hdd/data:/data
 Volume=/mnt/ssd/thumbs:/data/thumbs
 Volume=/mnt/ssd/encoded-video:/data/encoded-video

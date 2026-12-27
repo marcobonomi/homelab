@@ -38,6 +38,12 @@ variable "memory" {
   type        = number
 }
 
+variable "gpu_mapping" {
+  description = "Name of the PCI resource mapping to attach; the guest then needs the Ansible role gpu."
+  type        = string
+  default     = null
+}
+
 variable "system_disk_size" {
   description = "Size in GiB."
   type        = number

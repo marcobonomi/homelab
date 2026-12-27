@@ -2,7 +2,7 @@
 
 Date: 2026-12-06
 
-Status: Accepted; container 2030 is replaced by virtual machine 2025 in [ADR 21](0021-fedora-virtual-machines.md)
+Status: Accepted; container 2030 is replaced by virtual machine 2025 in [ADR 21](0021-fedora-virtual-machines.md), and machine learning is on since [ADR 22](0022-photo-library-machine-learning.md)
 
 ## Context
 

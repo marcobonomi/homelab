@@ -1,0 +1,2 @@
+- name: Reboot to load the driver
+  ansible.builtin.reboot:

@@ -2,7 +2,7 @@
 
 Date: 2026-12-27
 
-Status: Accepted
+Status: Accepted; the photo library uses the GPU since [ADR 22](0022-photo-library-machine-learning.md)
 
 ## Context
 

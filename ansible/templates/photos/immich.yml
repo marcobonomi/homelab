@@ -1,0 +1,24 @@
+# Immich settings that differ from the defaults. They are locked in the web UI.
+# Reference: https://docs.immich.app/install/config-file/
+job:
+  faceDetection:
+    # Concurrent requests may give wrong results on an Intel GPU: https://github.com/immich-app/immich/issues/34562
+    concurrency: 1
+
+machineLearning:
+  # enabled and modelName are the defaults of v4, but the database holds older values that would win.
+  enabled: true
+  urls:
+    - http://immich_machine_learning:3003
+  clip:
+    # Multilingual: the previous model, ViT-B-32__openai, only understands English.
+    modelName: ViT-B-16-SigLIP2__webli
+  ocr:
+    enabled: false
+
+map:
+  enabled: false
+
+server:
+  externalDomain: https://photos.server.internal.marcobonomi.com
+  publicUsers: false

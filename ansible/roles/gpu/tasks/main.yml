@@ -1,0 +1,15 @@
+# Driver for the virtual function of the Intel GPU, attached by OpenTofu with gpu_mapping
+# (docs/notes/gpu-virtual-functions.md). xe supports this GPU only when it is forced to.
+- name: Let the xe driver use the GPU
+  ansible.builtin.copy:
+    content: |
+      options xe force_probe=46b3
+    dest: /etc/modprobe.d/xe.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reboot to load the driver
+
+# Before the services that need the GPU.
+- name: Load the driver now
+  ansible.builtin.meta: flush_handlers
