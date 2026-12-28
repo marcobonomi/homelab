@@ -2,7 +2,7 @@
 
 Date: 2026-12-27
 
-Status: Accepted; the reservation, DNS record and firewall policy of virtual machine 200 were removed with [ADR 24](0024-home-assistant-os.md)
+Status: Accepted; the reservation, DNS record and firewall policy of virtual machine 200 were removed with [ADR 24](0024-home-assistant-os.md), and the machine was deleted on 2026-12-28
 
 ## Context
 

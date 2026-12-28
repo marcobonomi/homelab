@@ -39,7 +39,14 @@ pveum acl modify /mapping/usb --roles TofuMappings,PVEAuditor --users tofu@pve -
 
 The role `TofuMappings` comes from the [GPU note](gpu-virtual-functions.md).
 
+To delete files from `assets`, such as an image that is no longer used:
+
+```sh
+pveum acl modify /storage/assets --roles TofuStorage --users tofu@pve --tokens 'tofu@pve!homelab'
+```
+
 - **Importing a disk from an OVA needs space on the storage that holds it.** Proxmox VE extracts the disk there first, which needs the content type `images` and `Datastore.AllocateSpace` ([source](https://github.com/proxmox/qemu-server/blob/master/src/PVE/API2/Qemu.pm)).
+- **Deleting an image or a template needs `Datastore.Allocate`** ([source](https://github.com/proxmox/pve-storage/blob/master/src/PVE/API2/Storage/Content.pm)). The token has it on `/storage`, but `/storage/assets` has its own roles, which replace the inherited ones. The first deletion failed with a 403 on 2026-12-28.
 - **A token can attach a USB device only through a mapping.** Naming the device directly is reserved to `root@pam` ([source](https://github.com/proxmox/qemu-server/blob/master/src/PVE/API2/Qemu.pm)). With these roles the token can attach any USB device of `pve01` to its virtual machines.
 - **A role on a deeper path replaces the inherited ones.** An ACL on a path overrides what the path inherits from above ([pveum](https://pve.proxmox.com/pve-docs/pveum.1.html)). Without `PVEAuditor` on each path, the token lost `VM.Audit` on its own pool.
 - **A privilege-separated token needs every ACL twice.** It holds only the permissions that both the user and the token have, so the user and the token get the same roles.
