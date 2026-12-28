@@ -62,6 +62,13 @@ Chat in Italian; everything written to the repo is in English.
   without `--check`, mutating API or MCP calls, UI changes) needs the user's
   explicit OK for that specific action. An earlier OK does not carry over.
   Show the plan output first.
+- Never open an SSH session to a host or a guest, not even to read: no `ssh`,
+  `scp`, `sftp` or ad-hoc `ansible` commands. Give the user the command and
+  wait for the output.
+- `.claude/settings.json` takes the SSH agent away from Claude. The user runs
+  commits, pushes, pulls and playbooks in their own terminal; Claude prepares
+  the files, the messages and the pull request. Never look for the agent
+  socket.
 - Never destroy, wipe or detach a data disk, and never remove
   `prevent_destroy`.
 - Before proposing a change that affects access to the management network,
