@@ -23,7 +23,7 @@ resource "unifi_firewall_policy" "allow_iot_to_haos_all" {
   action               = "ALLOW"
   create_allow_respond = false
   destination = {
-    ips             = ["10.20.0.110"]
+    ips             = [unifi_client.haos.fixed_ip]
     matching_target = "IP"
     zone_id         = unifi_firewall_zone.servers.id
   }
@@ -91,25 +91,6 @@ resource "unifi_firewall_policy" "allow_client_to_netbird_wireguard" {
   source = {
     matching_target = "ANY"
     zone_id         = unifi_firewall_zone.clients.id
-  }
-}
-
-resource "unifi_firewall_policy" "allow_netbird_to_server_vaultwarden_https" {
-  action               = "ALLOW"
-  create_allow_respond = true
-  destination = {
-    ips                = ["10.20.0.20"]
-    matching_target    = "IP"
-    port               = "443"
-    port_matching_type = "SPECIFIC"
-    zone_id            = unifi_firewall_zone.servers.id
-  }
-  ip_version = "IPV4"
-  name       = "ALLOW NETBIRD → SERVER | Vaultwarden HTTPS"
-  protocol   = "tcp"
-  source = {
-    matching_target = "ANY"
-    zone_id         = unifi_firewall_zone.netbird.id
   }
 }
 
@@ -192,7 +173,7 @@ resource "unifi_firewall_policy" "allow_netbird_to_server_home_assistant_https" 
   action               = "ALLOW"
   create_allow_respond = true
   destination = {
-    ips                = ["10.20.0.110"]
+    ips                = [unifi_client.haos.fixed_ip]
     matching_target    = "IP"
     port               = "443"
     port_matching_type = "SPECIFIC"
