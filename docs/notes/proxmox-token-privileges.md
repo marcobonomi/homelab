@@ -29,6 +29,18 @@ pveum acl modify /storage --roles TofuStorage --users tofu@pve --tokens 'tofu@pv
 pveum acl modify /storage --roles PVEAuditor --users tofu@pve --tokens 'tofu@pve!homelab'
 ```
 
+For Home Assistant OS ([ADR 24](../adr/0024-home-assistant-os.md)), which is imported from an OVA and uses a USB adapter:
+
+```sh
+pvesm set assets --content snippets,vztmpl,iso,import,images
+pveum acl modify /storage/assets --roles TofuDisks --users tofu@pve --tokens 'tofu@pve!homelab'
+pveum acl modify /mapping/usb --roles TofuMappings,PVEAuditor --users tofu@pve --tokens 'tofu@pve!homelab'
+```
+
+The role `TofuMappings` comes from the [GPU note](gpu-virtual-functions.md).
+
+- **Importing a disk from an OVA needs space on the storage that holds it.** Proxmox VE extracts the disk there first, which needs the content type `images` and `Datastore.AllocateSpace` ([source](https://github.com/proxmox/qemu-server/blob/master/src/PVE/API2/Qemu.pm)).
+- **A token can attach a USB device only through a mapping.** Naming the device directly is reserved to `root@pam` ([source](https://github.com/proxmox/qemu-server/blob/master/src/PVE/API2/Qemu.pm)). With these roles the token can attach any USB device of `pve01` to its virtual machines.
 - **A role on a deeper path replaces the inherited ones.** An ACL on a path overrides what the path inherits from above ([pveum](https://pve.proxmox.com/pve-docs/pveum.1.html)). Without `PVEAuditor` on each path, the token lost `VM.Audit` on its own pool.
 - **A privilege-separated token needs every ACL twice.** It holds only the permissions that both the user and the token have, so the user and the token get the same roles.
 - **The pool keeps existing guests out of reach.** Every guest in the pool inherits the permissions on `/pool/tofu`, and guests outside the pool keep only the read-only `PVEAuditor` from `/`.

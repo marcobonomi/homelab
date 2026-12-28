@@ -40,12 +40,6 @@ variable "mac_pve01" {
   sensitive   = true
 }
 
-variable "mac_vaultwarden" {
-  description = "MAC address of the Vaultwarden guest, from secrets.sops.yaml."
-  type        = string
-  sensitive   = true
-}
-
 variable "wifi_iot_passphrase" {
   description = "Passphrase of the IOT Wi-Fi network, from secrets.sops.yaml."
   type        = string

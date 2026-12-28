@@ -1,9 +1,10 @@
 # DHCP reservations that other code relies on. The remaining ones are managed in the UniFi UI.
 
 resource "unifi_client" "haos" {
-  mac      = var.mac_haos
-  name     = "HAOS"
-  fixed_ip = "10.20.0.110"
+  mac              = var.mac_haos
+  name             = "HAOS"
+  fixed_ip         = "10.20.0.20"
+  local_dns_record = "homeassistant.server.internal.marcobonomi.com"
 }
 
 resource "unifi_client" "netbird_server" {
@@ -26,9 +27,4 @@ resource "unifi_client" "pve01" {
   lifecycle {
     prevent_destroy = true
   }
-}
-
-resource "unifi_client" "vaultwarden" {
-  mac      = var.mac_vaultwarden
-  fixed_ip = "10.20.0.20"
 }
