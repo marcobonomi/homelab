@@ -11,14 +11,19 @@
   "env": {
     "DISABLE_TELEMETRY": "1",
     "DISABLE_ERROR_REPORTING": "1",
-    "DISABLE_FEEDBACK_COMMAND": "1"
+    "DISABLE_FEEDBACK_COMMAND": "1",
+    "SSH_AUTH_SOCK": ""
   },
   "permissions": {
     "disableBypassPermissionsMode": "disable",
     "deny": [
       "Read(./.env)",
       "Read(./.env.*)",
-      "Read(./**/secrets/**)"
+      "Read(./**/secrets/**)",
+      "Bash(ssh *)",
+      "Bash(scp *)",
+      "Bash(sftp *)",
+      "Bash(ansible *)"
     ],
     "ask": [
       "Bash(git push *)",
