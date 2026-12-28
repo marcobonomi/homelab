@@ -2,7 +2,7 @@
 
 Date: 2026-12-28
 
-Status: Accepted
+Status: Accepted; virtual machine 1100 was deleted on 2026-12-28
 
 ## Context
 

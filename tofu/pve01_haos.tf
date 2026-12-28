@@ -83,8 +83,7 @@ resource "proxmox_virtual_environment_vm" "haos" {
     mapping = proxmox_hardware_mapping_usb.zigbee.name
   }
 
-  # The address of the hand-made virtual machine 1100, so its reservation and firewall policies still apply.
-  # The two must never run at the same time.
+  # The address of the former hand-made virtual machine, which the DHCP reservation matches.
   network_device {
     bridge      = "vmbr0"
     vlan_id     = 20
