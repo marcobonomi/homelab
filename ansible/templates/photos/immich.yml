@@ -1,5 +1,27 @@
 # Immich settings that differ from the defaults. They are locked in the web UI.
 # Reference: https://docs.immich.app/install/config-file/
+backup:
+  database:
+    # Shortly before the nightly backup of the virtual machine at 00:30, which then holds a recent dump.
+    cronExpression: "30 23 * * *"
+
+ffmpeg:
+  accel: qsv
+  # Decoding HEVC with Quick Sync can hang the GPU: https://github.com/immich-app/immich/issues/30083
+  accelDecode: false
+  preset: medium
+  targetResolution: "1080"
+
+image:
+  fullsize:
+    # Not every browser shows HEIC: without a full-size copy, zooming stops at the preview.
+    enabled: true
+
+integrityChecks:
+  checksumFiles:
+    # Weekly, because each run reads the whole library.
+    cronExpression: "0 3 * * 0"
+
 job:
   faceDetection:
     # Concurrent requests may give wrong results on an Intel GPU: https://github.com/immich-app/immich/issues/34562
@@ -19,6 +41,26 @@ machineLearning:
 map:
   enabled: false
 
+newVersionCheck:
+  # Renovate proposes the updates.
+  enabled: false
+
+notifications:
+  smtp:
+    enabled: true
+    from: Photos <photos@marcobonomi.com>
+    transport:
+      # The mail relay (ADR 9) accepts this guest by its address, without TLS or a password.
+      host: smtp.server.internal.marcobonomi.com
+      port: 25
+
 server:
   externalDomain: https://photos.server.internal.marcobonomi.com
-  publicUsers: false
+  # The default, but the database holds false. Users need the list of users to share albums.
+  publicUsers: true
+
+storageTemplate:
+  # Readable folders and the original file names, for example 2024/2024-07/IMG_0001.jpg.
+  enabled: true
+  # raw: Ansible must leave these braces to Immich.
+  template: "{% raw %}{{y}}/{{y}}-{{MM}}/{{filename}}{% endraw %}"
