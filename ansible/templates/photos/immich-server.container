@@ -9,6 +9,8 @@ Image=docker.io/altran1502/immich-server:v4.0.1@sha256:f77527b0defb6cb2a031913d6
 # proxy reaches Traefik and the Internet; immich reaches the database and Redis.
 Network=proxy.network
 Network=immich.network
+# Video transcoding. With "-", the server also starts without the GPU.
+AddDevice=-/dev/dri/renderD128
 EnvironmentFile=/etc/immich/immich.env
 Environment=IMMICH_CONFIG_FILE=/etc/immich/immich.yml
 Volume=/etc/immich/immich.yml:/etc/immich/immich.yml:ro,Z
