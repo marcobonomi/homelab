@@ -7,8 +7,6 @@ backup:
 
 ffmpeg:
   accel: qsv
-  # Decoding HEVC with Quick Sync can hang the GPU: https://github.com/immich-app/immich/issues/30083
-  accelDecode: false
   preset: medium
   targetResolution: "1080"
 
