@@ -2,8 +2,8 @@
 set -euo pipefail
 
 # renovate: datasource=github-release-attachments depName=opentofu/opentofu
-tag="v1.13.13"
-sha256="a3abfbe70027d0fe860b3c47d8fb4cdc7c306a74cc7ffaf1761cd7a99234088f"
+tag="v1.13.14"
+sha256="6edc1135bf241ebed97821e0e818fdc0ce4e374e1650af6591002811b3a8b09c"
 version="${tag#v}"
 archive="tofu_${version}_linux_amd64.tar.gz"
 
